@@ -71,6 +71,6 @@ namespace Rappen.XTB.FetchXmlBuilder.Views
             return result;
         }
 
-        public int DisplayIndex => (Parent?.Cells.IndexOf(this) ?? 0) + 1;
+        public int DisplayIndex => (Parent?.Cells.FindAll(c => !c.NotInLayout).IndexOf(this) ?? 0) + 1;
     }
 }
