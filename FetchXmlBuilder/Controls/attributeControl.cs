@@ -134,7 +134,7 @@ namespace Rappen.XTB.FetchXmlBuilder.Controls
             cell = fxb.dockControlBuilder.LayoutXML?.GetCell(Node);
             if (cell != null)
             {
-                chkLayoutVisible.Checked = cell.Width > 0;
+                chkLayoutVisible.CheckState = GetLayoutState(cell);
                 trkLayoutWidth.Enabled = chkLayoutVisible.Checked;
                 try
                 {
@@ -147,10 +147,19 @@ namespace Rappen.XTB.FetchXmlBuilder.Controls
             }
             else
             {
-                chkLayoutVisible.Checked = true;
+                chkLayoutVisible.CheckState = CheckState.Checked;
             }
             grpLayout.Visible = cell != null;
             UpdateCellUI();
+        }
+
+        private static CheckState GetLayoutState(Cell cell)
+        {
+            if (cell.NotInLayout)
+            {
+                return CheckState.Unchecked;
+            }
+            return cell.Width > 0 ? CheckState.Checked : CheckState.Indeterminate;
         }
 
         private void UpdateCellFromUI()
@@ -161,6 +170,7 @@ namespace Rappen.XTB.FetchXmlBuilder.Controls
                 cell.Name = Node.GetAttributeLayoutName();
                 cell.Width = chkLayoutVisible.Checked ? trkLayoutWidth.Value : 0;
                 cell.IsHidden = !chkLayoutVisible.Checked;
+                cell.NotInLayout = chkLayoutVisible.Unchecked;
                 fxb.dockControlLayoutXml?.UpdateXML(cell.Parent?.ToXMLString());
             }
             grpLayout.Visible = cell != null;
@@ -207,7 +217,7 @@ namespace Rappen.XTB.FetchXmlBuilder.Controls
             }
         }
 
-        private void chkLayoutVisible_CheckedChanged(object sender, EventArgs e)
+        private void chkLayoutVisible_CheckStateChanged(object sender, EventArgs e)
         {
             if (IsInitialized)
             {

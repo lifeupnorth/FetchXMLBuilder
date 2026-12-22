@@ -49,7 +49,7 @@ namespace Rappen.XTB.FetchXmlBuilder.Controls
             this.panAggregate = new System.Windows.Forms.Panel();
             this.lblWidth = new System.Windows.Forms.Label();
             this.trkLayoutWidth = new System.Windows.Forms.TrackBar();
-            this.chkLayoutVisible = new System.Windows.Forms.CheckBox();
+            this.chkLayoutVisible = new Rappen.XTB.Helpers.Controls.TriCheckBox();
             this.grpLayout = new System.Windows.Forms.GroupBox();
             this.lblIndex = new System.Windows.Forms.Label();
             this.chkLayoutFixedWidths = new System.Windows.Forms.CheckBox();
@@ -328,9 +328,13 @@ namespace Rappen.XTB.FetchXmlBuilder.Controls
             this.chkLayoutVisible.Name = "chkLayoutVisible";
             this.chkLayoutVisible.Size = new System.Drawing.Size(90, 17);
             this.chkLayoutVisible.TabIndex = 1;
-            this.chkLayoutVisible.Text = "Show column";
+            this.chkLayoutVisible.Text = "Not in layout";
+            this.chkLayoutVisible.TextChecked = "Show column";
+            this.chkLayoutVisible.TextIndeterminate = "Hidden column";
+            this.chkLayoutVisible.TextUnchecked = "Not in layout";
+            this.toolTip1.SetToolTip(this.chkLayoutVisible, "Click to switch: Show column, Hidden column (ishidden) or Not in layout");
             this.chkLayoutVisible.UseVisualStyleBackColor = true;
-            this.chkLayoutVisible.CheckedChanged += new System.EventHandler(this.chkLayoutVisible_CheckedChanged);
+            this.chkLayoutVisible.CheckStateChanged += new System.EventHandler(this.chkLayoutVisible_CheckStateChanged);
             // 
             // grpLayout
             // 
@@ -416,7 +420,7 @@ namespace Rappen.XTB.FetchXmlBuilder.Controls
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Panel panAggregate;
         private System.Windows.Forms.TrackBar trkLayoutWidth;
-        private System.Windows.Forms.CheckBox chkLayoutVisible;
+        private Rappen.XTB.Helpers.Controls.TriCheckBox chkLayoutVisible;
         private System.Windows.Forms.Label lblWidth;
         private System.Windows.Forms.GroupBox grpLayout;
         private System.Windows.Forms.Label lblIndex;

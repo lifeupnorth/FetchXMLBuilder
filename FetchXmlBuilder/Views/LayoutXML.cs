@@ -15,7 +15,7 @@ namespace Rappen.XTB.FetchXmlBuilder.Views
         private EntityMetadata entitymeta;
         private string entityname;
         private int entityotc;
-        private bool createdfromaview = false;
+        private bool createdfromlayout = false;
 
         public EntityMetadata EntityMeta
         {
@@ -57,7 +57,7 @@ namespace Rappen.XTB.FetchXmlBuilder.Views
             var entity = string.Empty;
             if (!string.IsNullOrEmpty(layoutxmlstr))
             {
-                createdfromaview = fxb.View != null;
+                createdfromlayout = true;
                 if (layoutxmlstr.ToXml().SelectSingleNode("grid") is XmlElement grid)
                 {
                     if (int.TryParse(grid.AttributeValue("object"), out int entityid))
@@ -79,7 +79,7 @@ namespace Rappen.XTB.FetchXmlBuilder.Views
                 Cells = new List<Cell>();
             }
             MakeSureAllCellsExistForAttributes();
-            createdfromaview = false;
+            createdfromlayout = false;
         }
 
         public override string ToString() => $"{EntityMeta?.LogicalName} {Cells?.Where(c => c.Width > 0).Count()}/{Cells?.Count} cells";
@@ -119,6 +119,7 @@ namespace Rappen.XTB.FetchXmlBuilder.Views
                 }));
             Cells.ToList().ForEach(c => c.Width = namewidths.ContainsKey(c.Name) ? namewidths[c.Name] : 0);
             Cells.ToList().ForEach(c => c.IsHidden = c.Width < 5);
+            Cells.ToList().ForEach(c => c.NotInLayout = c.NotInLayout && c.IsHidden);
             int index = 0;
             foreach (var nw in namewidths)
             {
@@ -127,15 +128,11 @@ namespace Rappen.XTB.FetchXmlBuilder.Views
             }
         }
 
-        /// <summary>
-        /// Returns the LayoutXML as a string.
-        /// </summary>
-        /// <param name="includeautoadded">Include hidden cells that FXB added by itself, used when FXB saves the layout to read it back later without the view.</param>
-        public string ToXMLString(bool includeautoadded = false)
+        public string ToXMLString()
         {
             var result = $@"<grid name='resultset' object='{EntityMeta?.ObjectTypeCode}' jump='{EntityMeta?.PrimaryNameAttribute}' select='1' icon='1' preview='1'>
   <row name='result' id='{EntityMeta?.PrimaryIdAttribute}'>
-    {string.Join("\n    ", Cells?.Where(c => includeautoadded || !c.IsAutoAddedAndHidden).Select(c => c.ToXML()))}
+    {string.Join("\n    ", Cells?.Where(c => !c.NotInLayout).Select(c => c.ToXML()))}
   </row>
 </grid>";
             return result;
@@ -165,8 +162,8 @@ namespace Rappen.XTB.FetchXmlBuilder.Views
             {
                 Attribute = attribute,
                 Name = attribute.GetAttributeLayoutName(),
-                Width = createdfromaview ? 0 : 100,
-                AutoAdded = createdfromaview
+                Width = createdfromlayout ? 0 : 100,
+                NotInLayout = createdfromlayout
             };
             if (attribute.NextNode != null &&
                 attribute.NextNode.Name == "attribute" &&

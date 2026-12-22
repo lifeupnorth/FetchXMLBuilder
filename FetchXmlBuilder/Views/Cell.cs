@@ -11,9 +11,9 @@ namespace Rappen.XTB.FetchXmlBuilder.Views
         public bool IsHidden;
 
         /// <summary>
-        /// True when FXB created this cell by itself, for an attribute that had no cell in the layout of the opened view.
+        /// True when the attribute shall not have any cell in the LayoutXML, neither shown nor hidden.
         /// </summary>
-        public bool AutoAdded;
+        public bool NotInLayout;
 
         public bool disableSorting;
         public string imageproviderwebresource;
@@ -72,11 +72,5 @@ namespace Rappen.XTB.FetchXmlBuilder.Views
         }
 
         public int DisplayIndex => (Parent?.Cells.IndexOf(this) ?? 0) + 1;
-
-        /// <summary>
-        /// A cell that FXB added by itself and that still is hidden shall not be written to the LayoutXML,
-        /// to keep the layout of the view as it was stored.
-        /// </summary>
-        internal bool IsAutoAddedAndHidden => AutoAdded && (IsHidden || Width < 1);
     }
 }
